@@ -21,8 +21,24 @@ func (s Sale) String() string {
 func selectSales(client int) ([]Sale, error) {
 	var sales []Sale
 
-	// напишите код здесь
-
+	db, err := sql.Open("sqlite", "demo.db")
+	if err != nil {
+		log.Println(err)
+		return
+	}
+	rows, err := db.Query("SELECT product, volume, date FROM sales WHERE id = :id", sql.Named("id", 1))
+	if err != nil {
+		log.Println(err)
+		return
+	}
+	for rows.Next() {
+		sale := Sale{}
+		if err = rows.Scan(&sale.Product, &sale.Volume, &sale.Date); err != nil {
+			log.Println(err)
+			return
+		}
+		sales = append(sales, sale)
+	}
 	return sales, nil
 }
 
